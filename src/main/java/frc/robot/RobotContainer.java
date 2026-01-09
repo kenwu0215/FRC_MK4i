@@ -34,6 +34,7 @@ public class RobotContainer {
     swerve = new Swervre();
     joystick = new Joystick(0);
     configureBindings();
+    configureDefault();
   }
 
   private void configureDefault() {

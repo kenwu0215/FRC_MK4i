@@ -27,7 +27,7 @@ public class SwerveModule {
         drivemotor = new TalonFX(driveID);
         turnMotor = new TalonFX(turnID);
         encoder = new CANcoder(encoderID);
-        // pid = new PIDController();
+        pid = new PIDController(0.6,0.0,0.0);
 
         turnMotor.getConfigurator().apply(Constants.SwerveConstants.turnMotorConfig());
         drivemotor.getConfigurator().apply(SwerveConstants.driveMotorConfig());
@@ -51,11 +51,14 @@ public class SwerveModule {
     }
 
     public void setState(SwerveModuleState state) {
+        double error = state.angle.getRadians() - getRadian().getRadians();
+
         state.optimize(getRadian());
         state.cosineScale(getRadian());
 
+        double turnoutput = pid.calculate(error);
 
-        turnMotor.setControl(new PositionVoltage(0).withPosition(state.angle.getRotations()));
+        turnMotor.set(turnoutput);;
         drivemotor.set(state.speedMetersPerSecond);
 
 
